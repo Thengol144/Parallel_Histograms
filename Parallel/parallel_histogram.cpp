@@ -2,6 +2,7 @@
 #include <vector>
 #include <algorithm>
 #include <tbb/tbb.h>
+#include <random>
 
 #include "oneapi/tbb/blocked_range.h"
 #include "oneapi/tbb/parallel_for.h"
@@ -10,16 +11,42 @@
 
 #define NUM_BUCKETS 4
 #define MAX_VALUE 100
+#define SIZE 10000000
+#define DISTRIBUTION Distribution::SESGADA
+
+enum class Distribution {
+    UNIFORME,
+    SESGADA
+};
 
 using namespace std;
 using namespace oneapi;
 
-void generate_random_vector(std::vector<float>& vector) {
+void generate_random_vector(std::vector<float>& vector, Distribution distribution = Distribution::UNIFORME) {
+
+    float bin_size = (float) MAX_VALUE / (float) NUM_BUCKETS;
+
+    std::vector<float> pesos(NUM_BUCKETS, 0.1f / std::max(1, NUM_BUCKETS - 1));
+    pesos[0] = 0.9f;
+    const unsigned seed = std::random_device{}();
+
     oneapi::tbb::parallel_for(
         oneapi::tbb::blocked_range<int>(0,vector.size()),
         [&](tbb::blocked_range<int> r){
+
+            std::mt19937 gen(seed + r.begin());
+            std::uniform_int_distribution<int> uniform_dis(0, MAX_VALUE);
+            std::discrete_distribution<int> biased_dis(pesos.begin(), pesos.end());
+            std::uniform_int_distribution<int> offset(0, bin_size-1);
+
+
             for (int i=r.begin(); i<r.end(); i++){
-                vector[i] = rand() % MAX_VALUE;
+
+                if (distribution == Distribution::UNIFORME) {
+                    vector[i] = uniform_dis(gen);
+                } else if (distribution == Distribution::SESGADA) {
+                    vector[i] = biased_dis(gen) * bin_size + offset(gen);
+                }
             }
         }
     );
@@ -87,16 +114,14 @@ void generate_histogram(std::vector<int>& bins_count, std::vector<int>& histogra
 
 int main ()
 {
-    // Con 9 ceros ya sufre la versión secuencial
-    int size = 1000000000;
 
-    auto in = std::vector<float>(size);
+    auto in = std::vector<float>(SIZE);
     auto bins = std::vector<float>(NUM_BUCKETS);
     auto bins_count = std::vector<int>(NUM_BUCKETS, 0);
     auto histogram = std::vector<int>(NUM_BUCKETS, 0);
 
     oneapi::tbb::parallel_invoke(
-        [&]{generate_random_vector(in);},
+        [&]{generate_random_vector(in, DISTRIBUTION);},
         [&]{set_bins(bins);}
     );
 
@@ -124,7 +149,7 @@ int main ()
         cout << histogram[i] << " ";
     }
     cout << "]" << endl << endl;
-    cout << "With size: " << size << endl;
+    cout << "With size: " << SIZE << endl;
     cout << "Total time: " << (tbb::tick_count::now() - t0).seconds() << " seconds" << endl;
 
     return 0;
