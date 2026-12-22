@@ -50,16 +50,16 @@ int main ()
     }
     cout << endl << endl;
     */
-    cout << "Bins: ";
+    cout << "Bins: [ ";
     for (int i = 0; i < bins.size(); i++) {
         cout << bins[i] << " ";
     }
-    cout << endl << endl;
-    cout << "Histogram: ";
+    cout << "]" << endl << endl;
+    cout << "Histogram: [ ";
     for (int i = 0; i < histogram.size(); i++) {
         cout << histogram[i] << " ";
     }
-    cout << endl << endl;
+    cout << "]" << endl << endl;
     cout << "With size: " << size << endl;
     cout << "Total time: " << (tbb::tick_count::now() - t0).seconds() << " seconds" << endl;
 

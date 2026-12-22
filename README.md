@@ -5,6 +5,8 @@
 docker run --rm -it --user ubuntu -v $(pwd):/project mfisherman/onetbb
 
 docker run --rm -it --memory 2Gb --cpus 2 --user ubuntu -v $(pwd):/project mfisherman/onetbb
+docker run --rm -it --memory 4Gb --cpus 4 --user ubuntu -v $(pwd):/project mfisherman/onetbb
+docker run --rm -it --memory 7Gb --cpus 7 --user ubuntu -v $(pwd):/project mfisherman/onetbb
 
 g++ -g -std=c++17 sequential_histogram.cpp -pthread -ltbb
 ./a.out
