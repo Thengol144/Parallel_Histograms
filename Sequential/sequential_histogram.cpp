@@ -3,24 +3,23 @@
 #include <algorithm>
 #include <tbb/tbb.h>
 
-#define NUM_BUCKETS 4
+#define NUM_BINS 4
 #define MAX_VALUE 100
+#define SIZE 10000000
 
 using namespace std;
 
 int main ()
 {
-    // Con 9 ceros ya sufre la versión secuencial
-    int size = 1000000000;
 
-    static vector<int>  in(size);
-    static vector<int>  bins(NUM_BUCKETS);
-    static vector<int>  bins_count(NUM_BUCKETS, 0);
-    static vector<int>  histogram(NUM_BUCKETS, 0);
+    static vector<int>  in(SIZE);
+    static vector<int>  bins(NUM_BINS);
+    static vector<int>  bins_count(NUM_BINS, 0);
+    static vector<int>  histogram(NUM_BINS, 0);
 
     generate(in.begin(), in.end(), []() { return rand() % MAX_VALUE; });
 
-    float bin_size = (float) MAX_VALUE / (float) NUM_BUCKETS;
+    float bin_size = (float) MAX_VALUE / (float) NUM_BINS;
 
     for (int i = 0; i < bins.size(); i++) {
         bins[i] = i * bin_size;
@@ -60,7 +59,7 @@ int main ()
         cout << histogram[i] << " ";
     }
     cout << "]" << endl << endl;
-    cout << "With size: " << size << endl;
+    cout << "With size: " << SIZE << endl;
     cout << "Total time: " << (tbb::tick_count::now() - t0).seconds() << " seconds" << endl;
 
     return 0;

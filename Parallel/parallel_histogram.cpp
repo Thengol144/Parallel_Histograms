@@ -9,7 +9,7 @@
 #include "oneapi/tbb/parallel_reduce.h"
 #include "oneapi/tbb/parallel_scan.h"
 
-#define NUM_BUCKETS 4
+#define NUM_BINS 4
 #define MAX_VALUE 100
 #define SIZE 10000000
 #define DISTRIBUTION Distribution::SESGADA
@@ -24,9 +24,9 @@ using namespace oneapi;
 
 void generate_random_vector(std::vector<float>& vector, Distribution distribution = Distribution::UNIFORME) {
 
-    float bin_size = (float) MAX_VALUE / (float) NUM_BUCKETS;
+    float bin_size = (float) MAX_VALUE / (float) NUM_BINS;
 
-    std::vector<float> pesos(NUM_BUCKETS, 0.1f / std::max(1, NUM_BUCKETS - 1));
+    std::vector<float> pesos(NUM_BINS, 0.1f / std::max(1, NUM_BINS - 1));
     pesos[0] = 0.9f;
     const unsigned seed = std::random_device{}();
 
@@ -54,7 +54,7 @@ void generate_random_vector(std::vector<float>& vector, Distribution distributio
 
 void set_bins(std::vector<float>& bins) {
 
-    float bin_size = (float) MAX_VALUE / (float) NUM_BUCKETS;
+    float bin_size = (float) MAX_VALUE / (float) NUM_BINS;
 
     oneapi::tbb::parallel_for(
         oneapi::tbb::blocked_range<int>(0,bins.size()),
@@ -116,9 +116,9 @@ int main ()
 {
 
     auto in = std::vector<float>(SIZE);
-    auto bins = std::vector<float>(NUM_BUCKETS);
-    auto bins_count = std::vector<int>(NUM_BUCKETS, 0);
-    auto histogram = std::vector<int>(NUM_BUCKETS, 0);
+    auto bins = std::vector<float>(NUM_BINS);
+    auto bins_count = std::vector<int>(NUM_BINS, 0);
+    auto histogram = std::vector<int>(NUM_BINS, 0);
 
     oneapi::tbb::parallel_invoke(
         [&]{generate_random_vector(in, DISTRIBUTION);},
